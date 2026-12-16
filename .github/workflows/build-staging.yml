@@ -63,8 +63,15 @@ jobs:
           printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_BASE64" | tr -d '\r\n ' | base64 -d > google-service-account.json
           ls -l google-service-account.json
 
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: ./android
+
       - name: Upload AAB to Google Play
-        run: fastlane upload_internal
+        run: bundle exec fastlane upload_internal
 
       - name: Upload AAB to Artifact
         uses: actions/upload-artifact@v7
