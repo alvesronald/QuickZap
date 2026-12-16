@@ -1,7 +1,7 @@
 name: Build Staging (Android)
 
 env:
-  APK_OUTPUT_PATH: android/app/build/outputs/apk/release/app-release.apk
+  AAB_OUTPUT_PATH: android/app/build/outputs/bundle/release/app-release.aab
 
 on:
   workflow_dispatch:
@@ -49,16 +49,26 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      - name: Build Android App
-        run: ./gradlew assembleRelease
+      - name: Build Android AAB
+        run: ./gradlew bundleRelease
         env:
           QUICKZAP_STORE_PASSWORD: ${{ secrets.ANDROID_QUICKZAP_STORE_PASSWORD }}
           QUICKZAP_KEY_ALIAS: ${{ secrets.ANDROID_QUICKZAP_KEY_ALIAS }}
           QUICKZAP_KEY_PASSWORD: ${{ secrets.ANDROID_QUICKZAP_KEY_PASSWORD }}
 
-      - name: Upload APK to Artifact
+      - name: Decode Google Play Service Account Key
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_BASE64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_BASE64 }}
+        run: |
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_KEY_BASE64" | tr -d '\r\n ' | base64 -d > google-service-account.json
+          ls -l google-service-account.json
+
+      - name: Upload AAB to Google Play
+        run: fastlane upload_internal
+
+      - name: Upload AAB to Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: app-release.apk
-          path: ${{ env.APK_OUTPUT_PATH }}
+          name: app-release.aab
+          path: ${{ env.AAB_OUTPUT_PATH }}
           retention-days: 7

@@ -1,0 +1,26 @@
+default_platform(:android)
+
+platform :android do
+
+  desc "Build AAB and upload to Google Play"
+  lane :build_and_upload_internal do
+    gradle(
+      task: "bundle",
+      build_type: "release"
+    )
+   
+    upload_to_play_store(
+      track: "internal",
+      skip_upload_apk: true,
+    )
+  end
+
+  desc "Upload to Google Play"
+  lane :upload_internal do   
+    upload_to_play_store(
+      track: "internal",
+      skip_upload_apk: true,
+      aab: "app/build/outputs/bundle/release/app-release.aab"
+    )
+  end
+end
